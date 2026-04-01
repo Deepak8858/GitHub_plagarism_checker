@@ -7,6 +7,10 @@ const { RES_LOCALS } = require("./constant");
 const AuthModel = require("../../models/AuthModel");
 const GithubAnalyticsRouter = require("../router/gitHubAnalyticsRouter");
 const PlagiarismRouter = require("../router/plagiarismRouter");
+const HealthCheckRouter = require("../router/healthCheckRouter");
+const Db = require("../../models/libs/Db");
+const redis = require("../../config/redis");
+const { JWT_SECRET_KEY } = require("../../../constants");
 
 const Router = express.Router();
 const openrouter = express.Router();
@@ -20,6 +24,8 @@ class RouteMap {
     app.use("/open/api/", openrouter);
     // 🔓 OPEN ROUTES (NO JWT)
     // app.use("/open/api/auth",Authrouter);
+
+    openrouter.use("/health", HealthCheckRouter);
       
 
     openrouter.use("/github", GithubAnalyticsRouter);
@@ -41,8 +47,8 @@ class RouteMap {
 
 
     // Router.use("/auth", Authrouter);
- 
-    
+
+
 
 
 
@@ -55,7 +61,7 @@ class RouteMap {
       });
     });
 
-     
+
 
   }
 
@@ -66,7 +72,7 @@ class RouteMap {
     };
 
     const authJwt = jwt({
-      secret: process.env.JWT_SECRET_KEY,
+      secret: JWT_SECRET_KEY,
       algorithms: ["HS256"],
       getToken: (req) => {
         if (req.headers.authorization) {
